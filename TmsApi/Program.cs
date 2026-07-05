@@ -4,6 +4,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Host.UseDefaultServiceProvider(options =>
+{
+options.ValidateScopes = true;
+options.ValidateOnBuild = true;
+});
+builder.Services.AddSingleton<EnrollmentWorker>();
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 builder.Services.AddAuthentication("TrainingScheme")
     .AddScheme<AuthenticationSchemeOptions, TrainingAuthHandler>("TrainingScheme", null);
 
@@ -27,6 +34,10 @@ app.MapGet("/api/assessments/results", () =>
     });
 })
 .RequireAuthorization();
-
+app.MapGet("/api/enrollments/worker-smoke", (EnrollmentWorker worker) =>
+{
+worker.ProcessBatch();
+return Results.Ok("processed");
+});
 app.Run();
     
